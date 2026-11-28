@@ -10,6 +10,7 @@ use crate::{
 pub struct EmailAddress {
     allow_display_text: bool,
     allow_domain_literal: bool,
+    allow_long_local_parts: bool,
     minimum_sub_domains: usize,
 }
 
@@ -18,6 +19,7 @@ impl Default for EmailAddress {
         Self {
             allow_display_text: false,
             allow_domain_literal: true,
+            allow_long_local_parts: false,
             minimum_sub_domains: 0,
         }
     }
@@ -37,6 +39,11 @@ impl Validation for EmailAddress {
                 } else if meta.path.is_ident("allow_domain_literal") {
                     let lit: LitBool = meta.value()?.parse()?;
                     result.allow_domain_literal = lit.value;
+
+                    Ok(())
+                } else if meta.path.is_ident("allow_long_local_parts") {
+                    let lit: LitBool = meta.value()?.parse()?;
+                    result.allow_long_local_parts = lit.value;
 
                     Ok(())
                 } else if meta.path.is_ident("minimum_sub_domains") {
@@ -73,6 +80,7 @@ impl Validation for EmailAddress {
             Execution::Sync => {
                 let allow_display_text = self.allow_display_text;
                 let allow_domain_literal = self.allow_domain_literal;
+                let allow_long_local_parts = self.allow_long_local_parts;
                 let minimum_sub_domains = self.minimum_sub_domains;
 
                 Some(quote! {
@@ -80,6 +88,7 @@ impl Validation for EmailAddress {
                         const EMAIL_ADDRESS_OPTIONS: ::fortifier::EmailAddressOptions = ::fortifier::EmailAddressOptions {
                             allow_display_text: #allow_display_text,
                             allow_domain_literal: #allow_domain_literal,
+                            allow_long_local_parts: #allow_long_local_parts,
                             minimum_sub_domains: #minimum_sub_domains,
                         };
 
