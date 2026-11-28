@@ -30,6 +30,10 @@ uuid = "1.19.0"
 [workspace.lints.rust]
 unsafe_code = "deny"
 
+[workspace.lints.cargo]
+# TODO: Remove once false positives are fixed.
+unused_dependencies = "allow"
+
 [workspace.lints.clippy]
 panic = "deny"
 unwrap_used = "deny"
