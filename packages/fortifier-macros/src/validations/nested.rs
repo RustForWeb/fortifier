@@ -59,7 +59,7 @@ impl Validation for Nested {
     fn error_type(&self) -> TokenStream {
         let error_type = &self.error_type;
 
-        quote!(::fortifier::NestedValidationErrors<::fortifier::ValidationErrors<#error_type>>)
+        quote!(::fortifier::NestedValidationErrors<#error_type>)
     }
 
     fn error_generics(&self) -> Vec<Generic> {
@@ -77,12 +77,12 @@ impl Validation for Nested {
         match execution {
             Execution::Sync => Some(quote! {
                 ::fortifier::ValidateWithContext::validate_sync_with_context(&#expr, context)
-                    .map_err(::fortifier::NestedValidationErrors::new)
+                    .map_err(Into::into)
             }),
             Execution::Async => Some(quote! {
                 ::fortifier::ValidateWithContext::validate_async_with_context(&#expr, context)
                     .await
-                    .map_err(::fortifier::NestedValidationErrors::new)
+                    .map_err(Into::into)
             }),
         }
     }
