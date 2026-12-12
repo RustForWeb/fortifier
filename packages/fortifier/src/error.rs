@@ -4,6 +4,8 @@ use std::{
     ops::Deref,
 };
 
+use constant_string::constant_string;
+
 /// Validation errors.
 #[derive(Debug, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
@@ -46,6 +48,38 @@ impl<E> IntoIterator for ValidationErrors<E> {
         self.0.into_iter()
     }
 }
+
+constant_string!(NestedErrorCode, NESTED_ERROR_CODE, "nested");
+
+/// Nested validation errors.
+#[derive(Debug, Eq, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+pub struct NestedValidationErrors<E: Error> {
+    /// The error code.
+    pub code: NestedErrorCode,
+
+    /// The errors.
+    pub errors: E,
+}
+
+impl<E: Error> NestedValidationErrors<E> {
+    /// Constructs a new [`NestedValidationErrors`].
+    pub fn new(errors: E) -> Self {
+        Self {
+            code: NestedErrorCode,
+            errors,
+        }
+    }
+}
+
+impl<E: Error> Display for NestedValidationErrors<E> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:#?}", self)
+    }
+}
+
+impl<E: Error> Error for NestedValidationErrors<E> {}
 
 /// Validation error with index.
 #[derive(Debug, Eq, PartialEq)]
