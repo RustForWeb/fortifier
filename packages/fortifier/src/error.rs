@@ -60,12 +60,12 @@ pub struct NestedValidationErrors<E: Error> {
     pub code: NestedErrorCode,
 
     /// The errors.
-    pub errors: E,
+    pub errors: Vec<E>,
 }
 
 impl<E: Error> NestedValidationErrors<E> {
     /// Constructs a new [`NestedValidationErrors`].
-    pub fn new(errors: E) -> Self {
+    pub fn new(errors: Vec<E>) -> Self {
         Self {
             code: NestedErrorCode,
             errors,
@@ -80,6 +80,18 @@ impl<E: Error> Display for NestedValidationErrors<E> {
 }
 
 impl<E: Error> Error for NestedValidationErrors<E> {}
+
+impl<E: Error> FromIterator<E> for NestedValidationErrors<E> {
+    fn from_iter<T: IntoIterator<Item = E>>(iter: T) -> Self {
+        Self::new(Vec::from_iter(iter))
+    }
+}
+
+impl<E: Error> From<ValidationErrors<E>> for NestedValidationErrors<E> {
+    fn from(value: ValidationErrors<E>) -> Self {
+        Self::from_iter(value)
+    }
+}
 
 /// Validation error with index.
 #[derive(Debug, Eq, PartialEq)]

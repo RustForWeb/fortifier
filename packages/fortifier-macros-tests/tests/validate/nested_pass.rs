@@ -25,14 +25,14 @@ fn main() {
     assert_eq!(
         data.validate_sync(),
         Err(ValidationErrors::from_iter([
-            CreateUserValidationError::EmailAddresses(NestedValidationErrors::new(
-                ValidationErrors::from_iter([IndexedValidationError::new(
+            CreateUserValidationError::EmailAddresses(NestedValidationErrors::from_iter([
+                IndexedValidationError::new(
                     0,
                     CreateEmailAddressValidationError::EmailAddress(EmailAddressError::from(
                         email_address::Error::MissingSeparator
                     ))
-                )])
-            ))
+                )
+            ]))
         ]))
     );
 }
